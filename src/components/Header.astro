@@ -1,0 +1,32 @@
+---
+import LogoMark from './LogoMark.astro';
+---
+<header class="tn-header">
+  <a href="/" style="display:flex;align-items:center;gap:10px;flex:0 0 auto">
+    <span class="logo-tile"><LogoMark size={20} /></span>
+    <span class="wordmark">Tools Network</span>
+  </a>
+  <div style="flex:1"></div>
+  <nav style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
+    <a href="/categories" class="nav-link">Categories</a>
+    <button id="theme-toggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme"></button>
+    <a href="/submit" class="btn-primary" style="padding:10px 16px">Submit a Tool</a>
+  </nav>
+</header>
+
+<script>
+  // Theme is applied pre-paint by an inline script in the layout <head>.
+  const btn = document.getElementById('theme-toggle');
+  const icon = () => (document.documentElement.dataset.theme === 'light' ? '☾' : '☀');
+  if (btn) {
+    btn.textContent = icon();
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('tn-theme', next);
+      } catch {}
+      btn.textContent = icon();
+    });
+  }
+</script>

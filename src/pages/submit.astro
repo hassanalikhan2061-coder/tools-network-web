@@ -1,0 +1,249 @@
+---
+import Base from '../layouts/Base.astro';
+import LogoMark from '../components/LogoMark.astro';
+import { getData } from '../data';
+
+const { categories } = await getData();
+const apiUrl = (import.meta.env.PUBLIC_API_URL || '').replace(/\/$/, '');
+---
+<Base title="Submit Your Tool — Tools Network">
+  <main class="wrap-submit" style="padding-top:44px;padding-bottom:44px">
+    <!-- FORM STATE -->
+    <div id="form-state">
+      <a href="/" style="display:inline-flex;align-items:center;gap:8px;color:var(--sub);font-size:15px;font-weight:500;margin-bottom:16px">
+        <span style="font-size:18px">←</span> Back
+      </a>
+      <h1 class="font-display" style="font-weight:700;font-size:42px;letter-spacing:-1.5px;margin:0 0 8px">Submit Your Tool</h1>
+      <p style="margin:0 0 34px;color:var(--sub);font-size:17px;line-height:1.5">Launch on Tools Network &amp; get higher visibility and high authority backlinks</p>
+
+      <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
+        <!-- LEFT: form -->
+        <div style="flex:1;min-width:320px;display:flex;flex-direction:column;gap:20px">
+          <div class="panel" style="display:flex;flex-direction:column;gap:20px">
+            <!-- Honeypot: hidden from users, tempting to bots. Leave empty. -->
+            <input id="hp-company" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+            <label class="field-label">Tool Name <span class="req">*</span>
+              <input id="f-name" class="input" placeholder="My Awesome Tool" />
+            </label>
+            <label class="field-label">Website URL <span class="req">*</span>
+              <div style="display:flex;align-items:stretch;border-radius:10px;border:1px solid var(--border);background:var(--chip);overflow:hidden">
+                <span style="display:flex;align-items:center;padding:0 13px;color:var(--sub);font-size:15px;border-right:1px solid var(--border);white-space:nowrap">https://</span>
+                <input id="f-url" placeholder="yourtool.com" style="flex:1;min-width:80px;padding:13px 15px;border:0;background:transparent;color:var(--text);font-family:inherit;font-size:15px;outline:0" />
+                <button id="autofill" type="button" style="flex:0 0 auto;display:flex;align-items:center;gap:6px;margin:6px;padding:0 12px;border:0;border-radius:8px;background:var(--accentSoft);color:var(--accentInk);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M15 9h0M17.8 6.2L19 5M3 21l9-9M12.2 6.2L11 5"/></svg>
+                  Auto-fill
+                </button>
+              </div>
+              <span id="url-error" style="font-size:13px;font-weight:500;color:#f43f5e;display:none"></span>
+            </label>
+            <label class="field-label">Category <span class="req">*</span>
+              <select id="f-category" class="select">
+                <option value="">Select a category</option>
+                {categories.map((c) => <option value={c.name}>{c.name}</option>)}
+              </select>
+            </label>
+            <label class="field-label">Description <span class="req">*</span>
+              <textarea id="f-desc" class="textarea" rows="4" placeholder="What does your tool do? Who is it for?"></textarea>
+            </label>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+            <p style="margin:0;font-size:13.5px;color:var(--sub)">Click or drag &amp; drop images (Max 5MB each)</p>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <div style="flex:0 0 180px;display:flex;flex-direction:column;gap:8px">
+                <span style="font-size:14px;font-weight:600;color:var(--text)">Logo <span class="req">*</span></span>
+                <div class="dropzone" style="position:relative;cursor:pointer;height:150px;border-radius:12px;border:1.5px dashed var(--border);background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:24px;overflow:hidden">
+                  <span id="logo-placeholder">↑</span>
+                  <img id="logo-preview" alt="" style="display:none;width:72px;height:72px;object-fit:contain;background:#fff;border-radius:12px;padding:8px" />
+                </div>
+              </div>
+              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
+                <span style="font-size:14px;font-weight:600;color:var(--text)">App Image <span style="color:var(--sub);font-weight:400">(optional)</span></span>
+                <div class="dropzone" style="cursor:pointer;height:150px;border-radius:12px;border:1.5px dashed var(--border);background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:24px">↑</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: plan -->
+        <div style="flex:0 0 340px;max-width:100%;display:flex;flex-direction:column;gap:16px">
+          <h2 class="font-display" style="font-weight:700;font-size:22px;letter-spacing:-.5px;margin:0 0 2px">Choose Your Plan</h2>
+          <div style="position:relative;padding:22px;border-radius:16px;background:var(--card);border:2px solid var(--text)">
+            <div style="position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;background:var(--text);color:var(--appBg);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700">✓</div>
+            <div style="display:flex;align-items:baseline;gap:8px">
+              <span class="font-display" style="font-weight:700;font-size:30px;letter-spacing:-1px">$0</span>
+              <span style="font-size:14px;color:var(--sub)">with badge</span>
+            </div>
+            <div class="font-display" style="font-weight:700;font-size:18px;margin:10px 0 14px">Free Listing</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--text)"><span style="color:var(--sub)">✓</span> 1 dofollow backlink</div>
+              <div style="display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--text)"><span style="color:var(--sub)">✓</span> Badge required on your site</div>
+            </div>
+          </div>
+          <button id="submit-btn" class="btn-primary" style="width:100%;padding:15px 24px;border-radius:12px;font-size:16px">Continue to Review (Free)</button>
+          <div style="display:flex;flex-direction:column;gap:12px;padding-top:8px;margin-top:4px;border-top:1px solid var(--border)">
+            <p style="margin:8px 0 0;font-size:13px;color:var(--sub);line-height:1.55">A backlink to our site is required (on your homepage or footer). You can set your own link or use one of the following badges.</p>
+            <div id="badge-dark" title="Click to copy embed code" style="align-self:flex-start;cursor:pointer;display:inline-flex;align-items:center;gap:9px;padding:11px 14px;border-radius:11px;background:#0a0b0d;border:1px solid #26282f">
+              <span style="flex:0 0 auto;width:24px;height:24px;border-radius:6px;background:#7c5cff;color:#fff;display:flex;align-items:center;justify-content:center"><LogoMark size={14} /></span>
+              <span class="font-display" style="font-size:13px;color:#9a9ea7">Featured on <b style="color:#fff">Tools Network</b></span>
+            </div>
+            <div id="badge-light" title="Click to copy embed code" style="align-self:flex-start;cursor:pointer;display:inline-flex;align-items:center;gap:9px;padding:11px 14px;border-radius:11px;background:#fff;border:1px solid #e5e5df">
+              <span style="flex:0 0 auto;width:24px;height:24px;border-radius:6px;background:#7c5cff;color:#fff;display:flex;align-items:center;justify-content:center"><LogoMark size={14} /></span>
+              <span class="font-display" style="font-size:13px;color:#61646d">Featured on <b style="color:#15161a">Tools Network</b></span>
+            </div>
+            <span id="copy-hint" style="font-size:12px;font-weight:500;color:var(--sub)">Click a badge to copy its embed code</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div id="success-state" style="display:none;text-align:center;padding:60px 20px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--accentSoft);color:var(--accentInk);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 20px">✓</div>
+      <h1 class="font-display" style="font-weight:700;font-size:30px;letter-spacing:-1px;margin:0 0 10px">Submission received</h1>
+      <p id="success-msg" style="margin:0 0 26px;color:var(--sub);font-size:16px"></p>
+      <a href="/" class="btn-ghost">Back to home</a>
+    </div>
+  </main>
+
+  <style>
+    .dropzone:hover { border-color: var(--accent) !important; }
+  </style>
+
+  <script is:inline define:vars={{ apiUrl }}>
+    (function () {
+      var url = document.getElementById('f-url');
+      var name = document.getElementById('f-name');
+      var desc = document.getElementById('f-desc');
+      var urlError = document.getElementById('url-error');
+      var logoPreview = document.getElementById('logo-preview');
+      var logoPlaceholder = document.getElementById('logo-placeholder');
+
+      function domainRoot(v) {
+        return (v || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim();
+      }
+      function updateLogo() {
+        var d = domainRoot(url.value);
+        if (d && d.indexOf('.') !== -1) {
+          logoPreview.src = 'https://www.google.com/s2/favicons?domain=' + d + '&sz=128';
+          logoPreview.style.display = '';
+          logoPlaceholder.style.display = 'none';
+        } else {
+          logoPreview.style.display = 'none';
+          logoPlaceholder.style.display = '';
+        }
+      }
+      url.addEventListener('input', function () {
+        urlError.style.display = 'none';
+        updateLogo();
+      });
+
+      document.getElementById('autofill').addEventListener('click', function () {
+        var d = domainRoot(url.value);
+        if (!d) {
+          urlError.textContent = 'Please enter your website domain first.';
+          urlError.style.display = '';
+          return;
+        }
+        var root = d.split('.')[0];
+        var cap = root.charAt(0).toUpperCase() + root.slice(1);
+        if (!name.value) name.value = cap;
+        if (!desc.value) desc.value = cap + ' is a tool available at ' + d + '. Add a short description of what it does and who it is for.';
+        updateLogo();
+      });
+
+      // badge copy
+      function embedCode(variant) {
+        var isDark = variant === 'dark';
+        var bg = isDark ? '#0a0b0d' : '#ffffff';
+        var bd = isDark ? '#26282f' : '#e5e5df';
+        var txt = isDark ? '#9a9ea7' : '#61646d';
+        var strong = isDark ? '#ffffff' : '#15161a';
+        return (
+          '<a href="https://toolsnetwork.app" target="_blank" rel="noopener" ' +
+          'style="display:inline-flex;align-items:center;gap:9px;padding:11px 14px;border-radius:11px;' +
+          'background:' + bg + ';border:1px solid ' + bd + ';font-family:sans-serif;text-decoration:none">' +
+          '<span style="width:24px;height:24px;border-radius:6px;background:#7c5cff;display:inline-block"></span>' +
+          '<span style="font-size:13px;color:' + txt + '">Featured on <b style="color:' + strong + '">Tools Network</b></span></a>'
+        );
+      }
+      var hint = document.getElementById('copy-hint');
+      var hintTimer;
+      function copy(variant) {
+        var code = embedCode(variant);
+        var done = function () {
+          hint.textContent = '✓ Embed code copied to clipboard';
+          hint.style.color = 'var(--accentInk)';
+          clearTimeout(hintTimer);
+          hintTimer = setTimeout(function () {
+            hint.textContent = 'Click a badge to copy its embed code';
+            hint.style.color = 'var(--sub)';
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = code; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta); done();
+        }
+      }
+      document.getElementById('badge-dark').addEventListener('click', function () { copy('dark'); });
+      document.getElementById('badge-light').addEventListener('click', function () { copy('light'); });
+
+      // submit
+      var submitBtn = document.getElementById('submit-btn');
+      function showSuccess(nm) {
+        document.getElementById('form-state').style.display = 'none';
+        document.getElementById('success-msg').textContent =
+          "Thanks — we'll review " + nm + ' and get back to you within 48 hours.';
+        document.getElementById('success-state').style.display = '';
+        window.scrollTo({ top: 0 });
+      }
+      submitBtn.addEventListener('click', function () {
+        var d = domainRoot(url.value);
+        var category = document.getElementById('f-category').value;
+        if (!name.value.trim() || !d || !category || !desc.value.trim()) {
+          if (!d) { urlError.textContent = 'Please enter your website domain first.'; urlError.style.display = ''; }
+          if (!name.value.trim() || !category || !desc.value.trim()) {
+            alert('Please fill in all required fields.');
+          }
+          return;
+        }
+        var hp = document.getElementById('hp-company');
+        var payload = {
+          name: name.value.trim(),
+          url: 'https://' + d,
+          category: category,
+          description: desc.value.trim(),
+          pricing: 'Freemium',
+          plan: 'free',
+          company: hp ? hp.value : '',
+        };
+        // If a Payload API is configured, POST the submission; otherwise simulate.
+        if (apiUrl) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting…';
+          fetch(apiUrl + '/submissions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            })
+            .then(function () { showSuccess(payload.name); })
+            .catch(function (err) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Continue to Review (Free)';
+              alert('Something went wrong submitting your tool. Please try again.\n(' + err.message + ')');
+            });
+        } else {
+          showSuccess(payload.name);
+        }
+      });
+    })();
+  </script>
+</Base>

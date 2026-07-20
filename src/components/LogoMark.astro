@@ -1,0 +1,13 @@
+---
+// Network mark: 3 nodes connected into a triangle.
+interface Props {
+  size?: number;
+}
+const { size = 20 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+  <path d="M6 6 L18 7 L12 18 Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+  <circle cx="6" cy="6" r="2.6" fill="currentColor" />
+  <circle cx="18" cy="7" r="2.6" fill="currentColor" />
+  <circle cx="12" cy="18" r="2.6" fill="currentColor" />
+</svg>

@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { getData, relatedTools } from '../../data';
+import type { Tool } from '../../data';
+
+export async function getStaticPaths() {
+  const data = await getData();
+  return data.tools.map((t) => ({
+    params: { slug: t.slug },
+    props: { tool: t, related: relatedTools(data, t, 3) },
+  }));
+}
+
+const { tool, related } = Astro.props as { tool: Tool; related: Tool[] };
+---
+<Base title={`${tool.name} — Tools Network`} description={tool.desc}>
+  <main class="wrap-detail" style="padding-top:40px;padding-bottom:40px">
+    <!-- breadcrumb -->
+    <div style="font-size:14px;color:var(--sub);margin-bottom:22px">
+      <a href="/">Home</a> / <a href={`/?cat=${tool.categorySlug}`}>{tool.category}</a> /
+      <span style="color:var(--text)">{tool.name}</span>
+    </div>
+
+    <!-- header row -->
+    <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+      <div style={`position:relative;flex:0 0 auto;width:76px;height:76px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:28px;color:#fff;overflow:hidden;background:${tool.heroBg}`}>
+        {tool.monogram}
+        <img src={tool.logo} alt={`${tool.name} logo`} style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;background:#fff" />
+      </div>
+      <div style="flex:1;min-width:240px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <h1 class="font-display" style="font-weight:700;font-size:34px;letter-spacing:-1px;margin:0">{tool.name}</h1>
+          {tool.featured && <span class="badge-featured" style="font-size:11px;padding:4px 10px">Featured</span>}
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap;font-size:14px;color:var(--sub)">
+          <span style="color:var(--accentInk);font-weight:600">★ {tool.rating}</span>
+          <span>{tool.reviews} reviews</span>
+          <a href={`/?cat=${tool.categorySlug}`} style="color:var(--text);background:var(--chip);border:1px solid var(--border);padding:4px 11px;border-radius:999px;font-weight:500">{tool.category}</a>
+          <span style={`font-weight:700;color:${tool.pricingColor}`}>{tool.pricing}</span>
+        </div>
+      </div>
+      <a href={tool.website} target="_blank" rel="noopener" class="btn-primary" style="padding:13px 24px;border-radius:11px;font-size:15px">Visit website ↗</a>
+    </div>
+
+    <!-- hero banner -->
+    <div style={`margin-top:30px;border-radius:16px;overflow:hidden;border:1px solid var(--border);height:340px;display:flex;align-items:center;justify-content:center;background:${tool.heroBg}`}>
+      <span class="font-display" style="font-weight:700;font-size:64px;color:rgba(255,255,255,.9);text-align:center;padding:0 20px">{tool.name}</span>
+    </div>
+
+    <h2 class="font-display" style="font-weight:700;font-size:20px;margin:36px 0 12px">About {tool.name}</h2>
+    <p style="margin:0;font-size:16px;line-height:1.65;color:var(--sub);text-wrap:pretty">{tool.longDesc}</p>
+
+    <h2 class="font-display" style="font-weight:700;font-size:20px;margin:36px 0 14px">Key features</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+      {
+        tool.features.map((f) => (
+          <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--border)">
+            <span style="color:var(--accentInk);font-weight:700">✓</span>
+            <span style="font-size:14px;color:var(--text)">{f}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    {
+      related.length > 0 && (
+        <>
+          <h2 class="font-display" style="font-weight:700;font-size:20px;margin:40px 0 16px">Similar tools</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+            {related.map((t) => (
+              <ToolCard tool={t} />
+            ))}
+          </div>
+        </>
+      )
+    }
+  </main>
+</Base>

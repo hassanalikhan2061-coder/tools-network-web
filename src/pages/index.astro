@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { getData, featuredTools, topCategories } from '../data';
+
+const data = await getData();
+const { tools, categories } = data;
+const totalTools = tools.length;
+const totalCategories = categories.length;
+const featured = featuredTools(data, 8);
+const tabs = topCategories(data, 16);
+const tagline =
+  'Discover, compare and choose from the best AI tools across every category — curated, rated and updated so you always find the right one, faster.';
+---
+<Base>
+  <main>
+    <!-- HERO -->
+    <section style="max-width:1000px;margin:0 auto;padding:72px 28px 40px;text-align:center">
+      <span style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accentInk);background:var(--accentSoft);padding:6px 14px;border-radius:999px">The AI tools directory</span>
+      <h1 class="font-display" style="font-weight:700;font-size:56px;line-height:1.05;letter-spacing:-2px;margin:22px 0 0;text-wrap:balance">Every AI tool worth<br />using, in one place.</h1>
+      <p style="max-width:560px;margin:20px auto 0;font-size:18px;line-height:1.55;color:var(--sub);text-wrap:pretty">{tagline}</p>
+      <div style="max-width:560px;margin:30px auto 0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 18px;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:var(--cardShadow)">
+        <span style="color:var(--sub);font-size:17px">⌕</span>
+        <input id="hero-search" placeholder={`Search ${totalTools} AI tools…`} autocomplete="off" style="flex:1;border:0;outline:0;background:transparent;color:var(--text);font-family:inherit;font-size:16px;padding:10px 0" />
+        <button id="search-btn" class="btn-primary" style="padding:11px 22px;font-size:15px">Search</button>
+      </div>
+      <div style="margin-top:22px;display:flex;justify-content:center;gap:24px;flex-wrap:wrap;font-size:14px;color:var(--sub)">
+        <span><b style="color:var(--text)">{totalTools}</b> tools listed</span>
+        <span style="opacity:.4">·</span>
+        <span><b style="color:var(--text)">{totalCategories}</b> categories</span>
+        <span style="opacity:.4">·</span>
+        <span>Updated daily</span>
+      </div>
+    </section>
+
+    <!-- TAB STRIP -->
+    <section class="wrap" style="padding-top:8px;padding-bottom:4px">
+      <div class="tn-scroll tab-strip" id="tab-strip">
+        <button class="tab is-active" data-cat="">All</button>
+        {tabs.map((c) => <button class="tab" data-cat={c.slug}>{c.name}</button>)}
+        <a class="tab tab-all" href="/categories">All {totalCategories} →</a>
+      </div>
+    </section>
+
+    <!-- FEATURED (hidden when filtering/searching) -->
+    <section id="featured-section" class="wrap" style="padding-top:34px;padding-bottom:8px">
+      <h2 class="section-h2">✦ Featured this week</h2>
+      <div class="card-grid">
+        {featured.map((t) => <ToolCard tool={t} />)}
+      </div>
+    </section>
+
+    <!-- MAIN GRID (trending / filtered / search results) -->
+    <section id="main-section" class="wrap" style="padding-top:38px;padding-bottom:8px">
+      <h2 class="section-h2" id="section-heading" style="margin-bottom:4px">Trending tools</h2>
+      <p id="section-sub" style="margin:0 0 22px;color:var(--sub);font-size:15px;display:none"></p>
+      <div class="card-grid" id="card-grid">
+        {tools.map((t) => <ToolCard tool={t} />)}
+      </div>
+      <div id="empty-state" style="display:none;text-align:center;padding:60px 20px;color:var(--sub)">No tools found. Try another search.</div>
+      <div style="text-align:center;margin-top:30px">
+        <button id="load-more" class="btn-ghost">Load more tools</button>
+      </div>
+    </section>
+  </main>
+
+  <script is:inline define:vars={{ catNames: Object.fromEntries(topCategories(data, 100).map((c) => [c.slug, c.name])), catCounts: Object.fromEntries(topCategories(data, 100).map((c) => [c.slug, c.count])) }}>
+    (function () {
+      var STEP = 24;
+      var state = { cat: '', query: '', limit: STEP };
+
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#card-grid .tool-card'));
+      var featuredSection = document.getElementById('featured-section');
+      var heading = document.getElementById('section-heading');
+      var sub = document.getElementById('section-sub');
+      var loadMore = document.getElementById('load-more');
+      var empty = document.getElementById('empty-state');
+      var searchInput = document.getElementById('hero-search');
+      var tabStrip = document.getElementById('tab-strip');
+
+      function setActiveTab() {
+        tabStrip.querySelectorAll('.tab[data-cat]').forEach(function (t) {
+          t.classList.toggle('is-active', (t.getAttribute('data-cat') || '') === state.cat);
+        });
+      }
+
+      function render() {
+        var searching = state.query.length > 0;
+        var filtering = !searching && state.cat !== '';
+        featuredSection.style.display = searching || filtering ? 'none' : '';
+
+        var shown = 0;
+        if (searching) {
+          heading.textContent = 'Results for "' + state.query + '"';
+          cards.forEach(function (c) {
+            var match = c.getAttribute('data-search').indexOf(state.query) !== -1 && shown < 60;
+            c.style.display = match ? '' : 'none';
+            if (match) shown++;
+          });
+          sub.textContent = shown + ' matching tools';
+          sub.style.display = '';
+          loadMore.style.display = 'none';
+          empty.style.display = shown === 0 ? '' : 'none';
+        } else if (filtering) {
+          heading.textContent = catNames[state.cat] || 'Category';
+          cards.forEach(function (c) {
+            var match = c.getAttribute('data-cat') === state.cat;
+            c.style.display = match ? '' : 'none';
+            if (match) shown++;
+          });
+          sub.textContent = (catCounts[state.cat] || shown) + ' AI tools in this category';
+          sub.style.display = '';
+          loadMore.style.display = 'none';
+          empty.style.display = 'none';
+        } else {
+          heading.textContent = 'Trending tools';
+          sub.style.display = 'none';
+          cards.forEach(function (c, i) {
+            c.style.display = i < state.limit ? '' : 'none';
+          });
+          loadMore.style.display = state.limit < cards.length ? '' : 'none';
+          empty.style.display = 'none';
+        }
+        setActiveTab();
+      }
+
+      tabStrip.addEventListener('click', function (e) {
+        var tab = e.target.closest('.tab[data-cat]');
+        if (!tab) return;
+        state.cat = tab.getAttribute('data-cat') || '';
+        state.query = '';
+        searchInput.value = '';
+        state.limit = STEP;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      function onSearch() {
+        state.query = searchInput.value.trim().toLowerCase();
+        if (state.query) state.cat = '';
+        render();
+      }
+      searchInput.addEventListener('input', onSearch);
+      document.getElementById('search-btn').addEventListener('click', onSearch);
+
+      loadMore.addEventListener('click', function () {
+        state.limit += STEP;
+        render();
+      });
+
+      // Deep-link support: /?cat=slug or /?q=term
+      var params = new URLSearchParams(location.search);
+      var cat = params.get('cat');
+      var q = params.get('q');
+      if (q) {
+        searchInput.value = q;
+        state.query = q.trim().toLowerCase();
+      } else if (cat && catNames[cat]) {
+        state.cat = cat;
+      }
+      render();
+    })();
+  </script>
+</Base>
