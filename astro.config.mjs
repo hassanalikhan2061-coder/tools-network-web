@@ -4,6 +4,6 @@ import { defineConfig } from 'astro/config';
 // Data source: local seed JSON by default; set PUBLIC_API_URL to point at the
 // Payload CMS REST API (e.g. https://your-app.up.railway.app/api) to use live data.
 export default defineConfig({
-  site: 'https://toolsnetwork.app',
+  site: 'https://toolsnetwork.co',
   server: { port: 4321 },
 });
