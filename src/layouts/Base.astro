@@ -6,11 +6,21 @@ import FooterCta from '../components/FooterCta.astro';
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
 }
 const {
   title = 'Tools Network — Every AI tool worth using, in one place.',
   description = 'Discover, compare and choose from the best AI tools across every category — curated, rated and updated so you always find the right one, faster.',
+  image = '/og.png',
 } = Astro.props;
+
+// Canonical URLs always resolve against `site` (astro.config.mjs), so preview
+// builds and the *.pages.dev hostnames point search engines at the production
+// domain instead of competing with it for the same 161 pages.
+// Trailing slash matches how the host serves directory-style routes.
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(path, Astro.site);
+const ogImage = new URL(image, Astro.site);
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -19,6 +29,23 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tools Network" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
